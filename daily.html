@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>旧房子 · 今日推荐</title>
+  <style>
+    @font-face {
+      font-family: 'ChineseFont';
+      src: url('fonts/CJKFONTS_ALLSETO_V1.11.TTF');
+    }
+    @font-face {
+      font-family: 'EnglishFont';
+      src: url('fonts/BMKkubulimTTF.ttf');
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #fffbe6;
+      font-family: 'ChineseFont', sans-serif;
+      overflow: hidden;
+    }
+    .back-button {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      font-size: 1.2em;
+      padding: 6px 12px;
+      background-color: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      z-index: 3;
+      box-shadow: 0 0 5px rgba(0,0,0,0.2);
+    }
+    .theme-switch {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      font-size: 24px;
+      cursor: pointer;
+      z-index: 3;
+    }
+    .gallery-container {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .gallery {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: transform 0.6s ease;
+    }
+    .gallery-item {
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      background: #fff;
+      border-radius: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: transform 0.4s ease, opacity 0.4s ease;
+      opacity: 0.4;
+      cursor: pointer;
+      filter: drop-shadow(0 0 8px rgba(0,0,0,0.1));
+    }
+    .gallery-item.center {
+      transform: scale(1.4);
+      opacity: 1;
+      z-index: 2;
+    }
+    .gallery-item img {
+      width: 170px;
+      height: 170px;
+      object-fit: cover;
+      border-radius: 15px;
+    }
+    .title {
+  position: absolute;
+  top: 60px; /* 向下移动一些（原来是30px） */
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 4.6em; /* 字体稍微放大（原来是4em） */
+  display: flex;
+  gap: 12px;
+  z-index: 3;
+}
+
+    .title span {
+  font-family: 'ChineseFont', sans-serif;
+  font-weight: bold;
+}
+
+    .title .char1 { color: red; }
+    .title .char2 { color: orange; }
+    .title .char3 { color: blue; }
+    .title .char4 { color: black; }
+
+    .subtitle {
+      position: absolute;
+      top: 110px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 2em;
+      font-family: 'EnglishFont', sans-serif;
+      display: flex;
+      gap: 5px;
+      z-index: 3;
+    }
+
+    .usage-hint {
+      position: absolute;
+      bottom: 120px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1em;
+      font-family: 'ChineseFont', sans-serif;
+      color: #666;
+      background-color: rgba(255, 255, 255, 0.6);
+      padding: 6px 12px;
+      border-radius: 10px;
+      z-index: 3;
+      white-space: nowrap;
+      box-shadow: 0 0 8px rgba(0,0,0,0.1);
+    }
+
+    .slogan-text {
+      position: absolute;
+      bottom: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'ChineseFont', sans-serif;
+      font-size: 1.2em;
+      text-align: center;
+      max-width: 80%;
+      z-index: 3;
+      transition: color 0.4s ease;
+    }
+
+    .modal {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      display: flex; justify-content: center; align-items: center;
+      z-index: 9999;
+    }
+    .modal-content {
+      display: flex;
+      width: 75%;
+      max-width: 900px;
+      background-color: #fffbe6;
+      border-radius: 20px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.3);
+      overflow: hidden;
+    }
+    .modal-left {
+      flex: 1;
+      background-color: #fceabb;
+      display: flex; justify-content: center; align-items: center;
+      padding: 20px;
+    }
+    .modal-left img {
+      width: 100%; max-width: 280px;
+      border-radius: 15px;
+    }
+    .modal-right {
+      flex: 1;
+      padding: 30px;
+      font-family: 'ChineseFont', sans-serif;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .modal-right h2 {
+      font-size: 2em;
+      margin-bottom: 10px;
+    }
+    .modal-right p {
+      font-size: 1.2em;
+      margin: 10px 0;
+    }
+    .modal-right .slogan {
+  font-style: normal; /* 不倾斜 */
+  color: #333; /* 深灰更优雅 */
+  margin-top: 15px;
+  font-weight: 500;
+  font-size: 1.1em;
+  line-height: 1.6;
+  letter-spacing: 0.5px;
+}
+
+    .modal-right button {
+      margin-top: 20px;
+      align-self: flex-start;
+      padding: 6px 14px;
+      background-color: #ffe0b2;
+      border: none;
+      border-radius: 8px;
+      font-family: 'ChineseFont', sans-serif;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="back-button" onclick="window.location.href='index.html'">← 返回首页</div>
+  <div class="theme-switch" onclick="cycleTheme()">🎨</div>
+
+  <div class="title">
+    <span class="char1">今</span>
+    <span class="char2">日</span>
+    <span class="char3">推</span>
+    <span class="char4">荐</span>
+  </div>
+  <div class="subtitle" id="subtitle"></div>
+
+  <div class="gallery-container">
+    <div class="gallery" id="gallery"></div>
+  </div>
+
+  <div class="usage-hint">
+    📌 双击中心图片查看详情 · 滚动滑动切换推荐 · 🎨切换背景颜色
+  </div>
+
+  <div class="slogan-text" id="slogan-text">
+    当你的童年正在404边缘试探我们，负责给回忆打电子补丁。
+  </div>
+
+  <!-- 模态弹窗 -->
+  <div id="info-modal" class="modal" style="display:none;">
+    <div class="modal-content">
+      <div class="modal-left">
+        <img id="modal-image" src="" alt="旧物图片">
+      </div>
+      <div class="modal-right">
+        <h2 id="modal-title">旧物名称</h2>
+        <p id="modal-description">旧物的简单介绍。</p>
+        <p id="modal-slogan" class="slogan">“温情的 Slogan。”</p>
+        <button onclick="closeModal()">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const imagePaths = [
+      "images/10.png", "images/11.png", "images/12.png",
+      "images/13.png", "images/14.png", "images/15.png",
+      "images/16.png", "images/17.png"
+    ];
+
+    const gallery = document.getElementById("gallery");
+    let currentIndex = 0;
+
+    function renderGallery() {
+      gallery.innerHTML = "";
+      for (let i = -1; i <= 1; i++) {
+        const idx = (currentIndex + i + imagePaths.length) % imagePaths.length;
+        const item = document.createElement("div");
+        item.className = "gallery-item";
+        if (i === 0) item.classList.add("center");
+
+        const img = document.createElement("img");
+        img.src = imagePaths[idx];
+
+        if (i === 0) {
+          item.addEventListener("dblclick", () => {
+            showModal(img.src);
+          });
+        } else {
+          item.style.transform = `translateX(${i * 400}px) scale(1)`;
+          item.addEventListener("click", () => {
+            rotateToIndex(idx);
+          });
+        }
+        item.appendChild(img);
+        gallery.appendChild(item);
+      }
+    }
+
+    const oldItemInfos = {
+  "images/10.png": {
+    title: "Hello Kitty外形翻盖手机",
+    description: "圆润可爱的机身印着经典Hello Kitty图案，翻盖开合间是千禧年少女们的浪漫情怀。它不仅是通讯工具，更是收藏在时光里的甜美回忆。",
+    slogan: "“按下按键，唤醒童年与Hello Kitty的悄悄话。”"
+  },
+  "images/11.png": {
+    title: "磁性钓鱼玩具",
+    description: "手持小钓竿，对准圆盘上摇摆的小鱼轻轻一吸，“上钩”瞬间的雀跃至今难忘。简单的玩法，承载着无数个无忧无虑的午后。",
+    slogan: "“钓起童年的快乐，每条‘小鱼’都藏着欢笑。”"
+  },
+  "images/12.png": {
+    title: "木制摇马",
+    description: "原木纹理的木马，随着摇晃发出吱呀声响，是儿时幻想驰骋草原的“坐骑”。它承载着父母的守护，也承载着纯真的冒险梦。",
+    slogan: "“摇啊摇，摇进永不褪色的童话时光。”"
+  },
+  "images/13.png": {
+    title: "翻花绳",
+    description: "一根简单的皮筋，在手指间穿梭变幻成星星、蝴蝶、房子……和小伙伴比拼创意的瞬间，是童年最灵动的艺术创作。",
+    slogan: "“指尖缠绕的不只是皮筋，是和伙伴共享的奇妙世界。”"
+  },
+  "images/14.png": {
+    title: "老式缝纫机",
+    description: "金属踏板与木质机身的碰撞，曾为家人缝制新衣、修补岁月。转动的针脚里，藏着长辈们的温柔与巧思。",
+    slogan: "“哒哒声里，缝补旧时光，织就新故事。”"
+  },
+  "images/15.png": {
+    title: "雪花片积木",
+    description: "薄而轻巧的塑料小零件，通过拼接组合成城堡、汽车、动物……无限的想象力在指尖绽放。",
+    slogan: "“拼起雪花片，搭出童年的无限可能。”"
+  },
+  "images/16.png": {
+    title: "钥匙扣电子小游戏",
+    description: "小巧的椭圆形外壳，内置简单却上瘾的像素游戏，课间、路上的碎片时间，都被它填满欢乐。",
+    slogan: "“小小钥匙扣，锁住童年的游戏时光。”"
+  },
+  "images/17.png": {
+    title: "老式密码本",
+    description: "带着金属锁扣的笔记本，藏着少女的心事、少年的梦想。每一次翻开，都是与过去自己的私密对话。",
+    slogan: "“锁住的是密码，藏不住的是年少的纯真。”"
+  }
+};
+function showModal(imagePath) {
+  const modal = document.getElementById("info-modal");
+  const image = document.getElementById("modal-image");
+  const title = document.getElementById("modal-title");
+  const description = document.getElementById("modal-description");
+  const slogan = document.getElementById("modal-slogan");
+
+  const relPath = imagePath.split("/").slice(-2).join("/"); // 统一路径
+  const info = oldItemInfos[relPath] || {
+    title: "未知物品",
+    description: "暂无描述信息。",
+    slogan: "“每件旧物都有属于它的故事。”"
+  };
+
+  image.src = imagePath;
+  title.textContent = info.title;
+  description.textContent = info.description;
+  slogan.textContent = info.slogan;
+
+  modal.style.display = "flex";
+}
+
+function closeModal() {
+  document.getElementById("info-modal").style.display = "none";
+}
+
+
+    function rotateToIndex(index) {
+      currentIndex = index;
+      renderGallery();
+    }
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft") {
+        rotateToIndex((currentIndex - 1 + imagePaths.length) % imagePaths.length);
+      } else if (e.key === "ArrowRight") {
+        rotateToIndex((currentIndex + 1) % imagePaths.length);
+      }
+    });
+
+    document.addEventListener("wheel", e => {
+      if (e.deltaY > 0) {
+        rotateToIndex((currentIndex + 1) % imagePaths.length);
+      } else {
+        rotateToIndex((currentIndex - 1 + imagePaths.length) % imagePaths.length);
+      }
+    });
+
+    const themes = ['#fffbe6', '#e0f7fa', '#fff0f5'];
+    const sloganColors = ['#d62828', '#0077b6', '#f77f00', '#2b2d42'];
+
+    let themeIndex = 0;
+    function cycleTheme() {
+      themeIndex = (themeIndex + 1) % themes.length;
+      document.body.style.backgroundColor = themes[themeIndex];
+
+      const slogan = document.getElementById('slogan-text');
+      const color = sloganColors[Math.floor(Math.random() * sloganColors.length)];
+      slogan.style.color = color;
+    }
+
+    function generateColoredSubtitle(text) {
+      const colors = ['red', 'orange', 'blue', 'black'];
+      const container = document.getElementById('subtitle');
+      container.innerHTML = '';
+      for (let i = 0; i < text.length; i++) {
+        const span = document.createElement('span');
+        span.textContent = text[i];
+        span.style.color = colors[Math.floor(Math.random() * colors.length)];
+        container.appendChild(span);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      
+      const slogan = document.getElementById('slogan-text');
+      slogan.style.color = sloganColors[Math.floor(Math.random() * sloganColors.length)];
+      renderGallery();
+    });
+  </script>
+</body>
+</html>

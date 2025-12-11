@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>旧房子 old house - 正在进入</title>
+  <style>
+    @font-face {
+      font-family: 'ChineseFont';
+      src: url('fonts/CJKFONTS_ALLSETO_V1.11.TTF') format('truetype');
+    }
+
+    @font-face {
+      font-family: 'EnglishFont';
+      src: url('fonts/BMKkubulimTTF.ttf') format('truetype');
+    }
+
+    body {
+      margin: 0;
+      background-color: #1e1a16;
+      color: #fff0d9;
+      font-family: 'ChineseFont', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    h1 {
+      font-size: 4em;
+      margin: 0;
+      animation: fadeIn 1.2s ease-out forwards;
+    }
+
+    h2 {
+      font-size: 1.5em;
+      font-family: 'EnglishFont', sans-serif;
+      margin: 10px 0 30px 0;
+      color: #c9b79c;
+      opacity: 0;
+      animation: fadeIn 1.5s 0.6s ease-out forwards;
+    }
+
+    .dots {
+      font-size: 1.2em;
+      letter-spacing: 2px;
+      opacity: 0.8;
+      animation: fadeIn 2s 1.2s ease-out forwards;
+    }
+
+    .dots::after {
+      content: '';
+      animation: dots 1.2s steps(3, end) infinite;
+    }
+
+    @keyframes fadeIn {
+      0% {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes dots {
+      0%   { content: ''; }
+      33%  { content: '.'; }
+      66%  { content: '..'; }
+      100% { content: '...'; }
+    }
+  </style>
+  <script>
+    function getTargetPage() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('target') || 'main.html';
+    }
+
+    setTimeout(() => {
+      window.location.href = getTargetPage();
+    }, 3000);
+  </script>
+</head>
+<body>
+  <h1>旧房子</h1>
+  <h2>old house</h2>
+  <div class="dots">正在进入</div>
+</body>
+</html>

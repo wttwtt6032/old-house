@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <title>旧物推荐</title>
+    <style>
+        @font-face {
+            font-family: 'ChineseFont';
+            src: url('fonts/CJKFONTS_ALLSETO_V1.11.TTF');
+        }
+
+        @font-face {
+            font-family: 'EnglishFont';
+            src: url('fonts/BMKkubulimTTF.ttf');
+        }
+
+        body {
+            margin: 0;
+            font-family: 'ChineseFont', sans-serif;
+            background-color: #fffbe6;
+            /* 与 daily.html 的背景统一 */
+        }
+
+        header {
+            padding: 20px;
+            text-align: center;
+            background-color: #ffffff;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            font-family: 'ChineseFont', sans-serif;
+            /* 使用统一字体 */
+        }
+
+        .title {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            font-size: 4em;
+            /* 字体大小与 daily.html 标题一致 */
+            font-family: 'ChineseFont', sans-serif;
+            margin: 20px 0;
+        }
+
+        .title .char1 {
+            color: red;
+        }
+
+        .title .char2 {
+            color: orange;
+        }
+
+        .title .char3 {
+            color: blue;
+        }
+
+        .title .char4 {
+            color: black;
+        }
+
+        header h1 {
+            font-size: 4em;
+            /* 字体大小与 daily.html 标题一致 */
+            color: #d62828;
+            /* 标题颜色统一 */
+        }
+
+        .filters {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .filters button {
+            margin: 0 10px;
+            padding: 10px 20px;
+            border: none;
+            background-color: #ffe0b2;
+            /* 按钮背景色统一 */
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: 'ChineseFont', sans-serif;
+            /* 使用统一字体 */
+        }
+
+        .filters button.active {
+            background-color: #007aff;
+            color: white;
+        }
+
+        .grid {
+            column-count: 3;
+            column-gap: 1em;
+            padding: 0 20px;
+        }
+
+        .item {
+            position: relative;
+            background: white;
+            display: inline-block;
+            margin: 0 0 1em;
+            width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .item img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+
+        .item h3 {
+            margin: 10px 0;
+            font-size: 1.8em;
+            font-family: 'ChineseFont', sans-serif;
+            color: #333;
+        }
+
+        .item .content {
+            padding: 0 10px 10px;
+            font-size: 1.2em;
+            font-family: 'ChineseFont', sans-serif;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                column-count: 2;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .grid {
+                column-count: 1;
+            }
+        }
+
+        /* 添加画板图标样式 */
+        .floating-icon {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: none;
+            font-size: 1.4em;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        /* 返回首页按钮样式 */
+        .back-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 1.2em;
+            padding: 6px 12px;
+            background-color: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            z-index: 3;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .back-button:hover {
+            background-color: #0056b3;
+        }
+
+        /* 弹出框样式 */
+        .popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 20px;
+            z-index: 1000;
+            width: 300px;
+            text-align: center;
+        }
+
+        .popup-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            position: relative;
+        }
+
+        .popup-content h3 {
+            margin: 0;
+            font-size: 1.5em;
+            color: #333;
+        }
+
+        .popup-content p {
+            margin: 10px 0;
+            font-size: 1em;
+            color: #666;
+        }
+
+        .popup-content button {
+            margin: 10px 5px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .favorite-button {
+            background-color: #007aff;
+            color: white;
+        }
+
+        .close-button {
+            background-color: #ccc;
+            color: black;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1 class="title">
+            <span class="char1">旧</span>
+            <span class="char2">物</span>
+            <span class="char3">推</span>
+            <span class="char4">荐</span>
+        </h1>
+    </header>
+    <div class="filters">
+        <button class="active" data-filter="all">全部</button>
+        <button data-filter="50s-60s">50年代至60年代</button>
+        <button data-filter="70s-80s">70年代至80年代</button>
+        <button data-filter="90s-00s">90年代至00年代</button>
+        <button data-filter="00s">00后年代</button>
+    </div>
+    <div class="grid" id="grid"></div>
+
+    <!-- 添加画板图标 -->
+    <button class="floating-icon" onclick="cycleTheme()">🎨</button>
+
+    <!-- 返回首页按钮 -->
+    <div class="back-button" onclick="window.location.href='index.html'">← 返回首页</div>
+
+    <script>
+        const grid = document.getElementById('grid');
+        const filters = document.querySelectorAll('.filters button');
+
+        const items = [
+            {
+                id: 51,
+                category: '50s-60s',
+                title: '为人民服务帆布包',
+                content: '“一包在肩，使命在心！”',
+                image: 'images/60s-1.jpg',
+                description: '这是那个年代最硬核的通勤神器，朴实无华却责任满满——“为人民服务”五个大字印在帆布包上，分量比你背的粮票还重！它陪无数人走过田间地头、工厂车间，虽然没有隔层，没有拉链，但有的是理想和信仰。一只包，能装下当年的骄傲，也装下如今的回忆。'
+            },
+            {
+                id: 52,
+                category: '50s-60s',
+                title: '大哥大',
+                content: '“拎在手上，是通讯工具，也是身份象征！”',
+                image: 'images/60s-2.jpg',
+                description: '它不是手机，是“大哥大”！这台砖头般的通讯神器，是当年成功人士的标配，一通电话拉风指数爆表，哪怕信号不好，也要架在肩膀上炫一炫。别看它只能打电话，不带微信，却承载了一代人对“高科技”的全部幻想。'
+            },
+            {
+                id: 53,
+                category: '50s-60s',
+                title: '秤和秤砣',
+                content: '“一杆子挑起公平，一颗砣定下人心。”',
+                image: 'images/60s-3.jpg',
+                description: '在那个没有智能收银台的年代，菜市场的C位非它莫属。一杆秤配上一排秤砣，哐当一声就是斤两分明。小贩们手眼协调，一抬一放就知道几两几钱。秤砣虽小，却重得有分量，是公平买卖最有力的守护神。'
+            },
+            {
+                id: 54,
+                category: '50s-60s',
+                title: '“南华牌”缝纫机',
+                content: '“脚踏实地，针线缝出一个家。”',
+                image: 'images/60s-4.jpg',
+                description: '南华牌缝纫机，一出场就带着时代的叮叮哐哐声。它可不是摆设，当年一台缝纫机是家里三大件之一。转一转，踩一踩，就能缝出衣服、窗帘甚至是婚纱！谁家有台缝纫机，走亲戚时都得夸一夸！南华牌缝纫机，一出场就带着时代的叮叮哐哐声。它可不是摆设，当年一台缝纫机是家里三大件之一。转一转，踩一踩，就能缝出衣服、窗帘甚至是婚纱！谁家有台缝纫机，走亲戚时都得夸一夸！'
+            },
+            {
+                id: 55,
+                category: '50s-60s',
+                title: '五六十年代的人民币',
+                content: '“一张票子，一段岁月的缩影。”',
+                image: 'images/60s-5.jpg',
+                description: '这些老人民币，不只是货币，更是时代的纪念册。工农兵形象印在票面上，一分钱也能买糖吃！虽然现在已退出流通，但当年它可是钱包里的宝贝，讲究折叠平整、数钱有节奏。收藏它，就是收藏一段珍贵的记忆。'
+            },
+            {
+                id: 56,
+                category: '50s-60s',
+                title: '闹钟',
+                content: '“铃铃铃响彻清晨，准时比你的手机还靠谱！”',
+                image: 'images/60s-6.jpg',
+                description: '别小看这只圆鼓鼓的老闹钟，金属外壳、双铃设计，响起来能让整条街都醒。上紧发条，放在床头，每一声都透着老派坚韧的作风。它没有贪睡键，却能一响到底，是那个年代“自律”的象征。'
+            },
+            {
+                id: 57,
+                category: '50s-60s',
+                title: '解放牌黄胶鞋',
+                content: '“黄胶一脚蹬，走哪都不怕！”',
+                image: 'images/60s-7.jpg',
+                description: '风里雨里，黄胶鞋陪你行军、下地、上班。解放牌黄胶鞋结实耐操，防水防滑，堪称脚下的坦克。一双鞋子走天下，不管泥地烂路都能轻松hold住！今天看是复古潮物，当年可是劳模标配！'
+            },
+            {
+                id: 58,
+                category: '50s-60s',
+                title: '双妹雪花膏',
+                content: '“一点点香，抹出少女的青春年华。”',
+                image: 'images/60s-8.jpg',
+                description: '双妹雪花膏，打开盖子就是妈妈年轻时的味道。奶白色膏体，清香扑鼻，轻轻一抹，柔润肌肤。那个没有精华和面膜的年代，一瓶雪花膏就是梳妆台上的全能选手，也是闺蜜之间最潮的礼物。'
+            },
+            {
+                id: 71,
+                category: '70s-80s',
+                title: '圆规',
+                content: '“一手握着它，全班同学都绕着你画圈！”',
+                image: 'images/70s-1.jpg',
+                description: '当年数学课的王者装备，铁皮圆规咔哒一声展开，霸气十足。谁的圆规最尖最亮，那就是绘图一哥。哪怕上课画的是太阳，也得掏出圆规走一圈。带上它，几何就能转出点自信！'
+            },
+            {
+                id: 72,
+                category: '70s-80s',
+                title: '收录机',
+                content: '“一键录音，一键青春。”',
+                image: 'images/70s-2.jpg',
+                description: '那年头，能拥有一台收录机，绝对是“听歌自由”的象征。磁带咔哒一放，旋钮一拧，邓丽君从音箱里缓缓唱出柔情万种。录电台节目、播放流行金曲、把喜欢的声音录进磁带，青春就这样被一盘盘磁带封存。'
+            },
+            {
+                id: 73,
+                category: '70s-80s',
+                title: '搪瓷杯',
+                content: '“掉地不怕摔，泡茶最带感！”',
+                image: 'images/70s-3.jpg',
+                description: '白底红边、印着“为人民服务”或者“学习雷锋好榜样”，这就是搪瓷杯的标配形象。不锈不烂、耐摔抗造，一杯热水喝完还能当武器。单位发一人一个，老爸老妈至今舍不得扔！'
+            },
+            {
+                id: 74,
+                category: '70s-80s',
+                title: '蜡烛',
+                content: '“照亮黑夜，也点亮童年。”',
+                image: 'images/70s-4.jpg',
+                description: '停电那一刻，蜡烛登场。火光摇曳中，孩子们围在一起讲鬼故事，大人点着蜡读报纸。它是夜晚的唯一光源，也是应急神器。虽然今天很少用了，但每个家里都藏着几根，以备不时之需。'
+            },
+            {
+                id: 75,
+                category: '70s-80s',
+                title: '香烟',
+                content: '“一根烟，点燃的是那个年代的男子气概。”',
+                image: 'images/70s-5.jpg',
+                description: '那时候，香烟不仅是消遣，更是一种社交语言。“来，抽根烟！”一句话就能拉近陌生人的距离。铁盒软包，五毛一包的白沙、牡丹，一代又一代烟民的回忆全都卷在烟丝里。'
+            },
+            {
+                id: 76,
+                category: '70s-80s',
+                title: '陆战棋',
+                content: '“地下作战，谁是司令谁是兵？”',
+                image: 'images/70s-6.jpg',
+                description: '两个小朋友一坐下，布棋一摆就是一场秘密战斗。小兵、地雷、工兵、炸弹，斗智斗勇、惊心动魄。翻开对方军棋的那一刻，刺激程度不亚于现在的“狼人杀”。输赢不重要，重要的是谁记得对方的老巢在哪儿！'
+            },
+            {
+                id: 80,
+                category: '70s-80s',
+                title: '吹泡泡水',
+                content: '“吹一个泡泡，吹出整个童年！”',
+                image: 'images/80s-1.jpg',
+                description: '一根小管蘸点泡泡水，对着阳光轻轻一吹，五彩斑斓的泡泡飞向天际。小伙伴们在阳光下追泡泡、捏泡泡，一下午就这样过去了。那时候的快乐很简单，一个小瓶就能搞定。'
+            },
+            {
+                id: 81,
+                category: '70s-80s',
+                title: '小人书',
+                content: '“一本小人书，看完再看三遍都不腻！”',
+                image: 'images/80s-2.jpg',
+                description: '哪吒闹海、孙悟空大战红孩儿……几分钱就能租一本小人书，看得津津有味。黑白线条勾勒出传奇世界，每一页都是惊喜。小伙伴之间还会交换看，谁家藏得多谁就最有面子！'
+            },
+            {
+                id: 82,
+                category: '70s-80s',
+                title: '英雄牌钢笔水',
+                content: '“墨水一点，写下整个求学路！”',
+                image: 'images/80s-3.jpg',
+                description: '英雄钢笔水，是学生时代最重要的“燃料”。灌满笔囊，写出来的字如墨玉流光。不小心洒一滴在作文本上，那叫一个心疼！每次灌墨水都像进行一场仪式，讲究又庄重。'
+            },
+            {
+                id: 83,
+                category: '70s-80s',
+                title: '军用水壶',
+                content: '“一壶在手，走南闯北全靠它！”',
+                image: 'images/80s-4.jpg',
+                description: '绿色铁壳，帆布包裹，军用水壶是野外出行必备良品。不论上山下乡还是劳动实践，一壶白水就能解渴。铁锈点点，是岁月的勋章；背在身后，是年代的回忆。现在看，它早已从实用品升级为“情怀收藏”。'
+            },
+            {
+                id: 84,
+                category: '70s-80s',
+                title: '铁皮笔盒',
+                content: '“啪！一声打开，全班都要看你一眼。”',
+                image: 'images/80s-5.jpg',
+                description: '铁皮笔盒画着奥特曼或语文名句，一按按钮，盒盖弹开那一刻，帅气值飙升！多层结构还能藏橡皮、小刀、小抄纸。叮叮咣咣声中，书包里的它永远最有存在感，是文具界的超级巨星！'
+            },
+            {
+                id: 82,
+                category: '90s-00s',
+                title: '泡泡球',
+                content: '“吹一个球，炸一次全世界的想象！”',
+                image: 'images/90s-1.jpg',
+                description: '一根小塑料管、一撮黏糊糊的胶状物，就能吹出透明Q弹、又香又大的泡泡球！用力一吹还能变成巨无霸，粘在鼻子上、头发上也不想戳破它。吹破后那味道说不上好闻，却是童年的标配气息。'
+            },
+            {
+                id: 83,
+                category: '90s-00s',
+                title: '新华字典',
+                content: '“小字典，大宇宙。”',
+                image: 'images/90s-2.jpg',
+                description: '谁的书包里没一本厚厚的新华字典？查个“灿”字翻半天，标红拼音记得比笔画还牢。封皮磨得发白、卷角是荣誉勋章。而当年如果你能翻得快，那可比现在查手机词典还拉风！'
+            },
+            {
+                id: 84,
+                category: '90s-00s',
+                title: '挑棍游戏',
+                content: '“手不能抖，眼得贼准！”',
+                image: 'images/90s-3.jpg',
+                description: '一堆细细的彩棍散开，哪根动了就算输。你得像拆炸弹一样小心翼翼，瞄准一根挑起来还不能碰到其他的。别小看它，这可是锻炼耐心和手速的古早心理对抗游戏！'
+            },
+            {
+                id: 85,
+                category: '90s-00s',
+                title: '跳棋',
+                content: '“一跳一世界，六角星大比拼。”',
+                image: 'images/90s-4.jpg',
+                description: '五颜六色的玻璃球，在跳棋盘上“突突突”一路前进。连跳三格就是高手操作，跳着跳着朋友间就跳出了默契，也跳出了争吵。赢了自豪，输了也得再来一盘！'
+            },
+            {
+                id: 86,
+                category: '90s-00s',
+                title: '小霸王学习机',
+                content: '“学习？不，是打游戏学会的！”',
+                image: 'images/90s-5.jpg',
+                description: '“小霸王其乐无穷”，其实我们都知道它游戏多才是王道。插卡一按，魂斗罗、坦克大战、马里奥，谁家电视连上它，整栋楼的小孩都来围观！说是学习机，其实是爸妈被骗最多的“电子产品”。'
+            },
+            {
+                id: 87,
+                category: '90s-00s',
+                title: '跳跳球',
+                content: '“腿上绑个大圈圈，跳得越久越神气！”',
+                image: 'images/90s-6.jpg',
+                description: '塑料球一端拴着脚环，套上脚就能一边跳一边甩圈圈，动感十足。能跳几十下不绊脚的小孩，绝对是操场上的“灵活小子”。听见咚咚响，大家都想来比一比！'
+            },
+            {
+                id: 88,
+                category: '90s-00s',
+                title: '跳绳',
+                content: '“一根绳，跳出课间十分钟。”',
+                image: 'images/90s-7.jpg',
+                description: '单双摇、大风车、开合跳、三人转，跳绳永远玩不腻。女生扎着马尾甩着绳，男生拼命超速竞跳。绳断了就打结，打了手也得忍着跳。春夏秋冬，校园操场的节奏就是它敲出来的！'
+            },
+            {
+                id: 89,
+                category: '90s-00s',
+                title: '弹珠台',
+                content: '“一弹即发，乐趣无穷。”',
+                image: 'images/90s-8.jpg',
+                description: '塑料小弹珠、弹簧机关、五彩通道，不需要电也能玩上一整天。手一弹，看着珠子滚来滚去、得分嗒嗒响，就像中了大奖！赢了就炫，输了就再来一盘，不服不行。'
+            },
+            {
+                id: 61,
+                category: '00s',
+                title: '文具盒',
+                content: '“一盒在手，课堂我最潮！”',
+                image: 'images/00s-1.jpg',
+                description: '00后的文具盒早不是铁皮那种“啪一声”的年代，翻盖磁铁、分层收纳，还有密码锁和自动弹笔功能，简直像迷你工作站！谁的文具盒功能多、图案酷，谁就是课桌C位担当！'
+            },
+            {
+                id: 62,
+                category: '00s',
+                title: '压花器',
+                content: '“小手一压，美丽花瓣飞出来！”',
+                image: 'images/00s-2.jpg',
+                description: '压一下纸就成了花朵、星星、小熊，是手账女孩的初恋工具！做手工、送卡片、DIY贴画，一个压花器搞定全场。小小一压，就是满满的仪式感！'
+            },
+            {
+                id: 63,
+                category: '00s',
+                title: '橡皮擦',
+                content: '“越香越好闻，越像糖越危险！”',
+                image: 'images/00s-3.jpg',
+                description: '别以为橡皮只能擦字，00后的橡皮擦五花八门：蛋糕形、雪糕形、汽水罐的样子都有！香味迷人，长相诱人，有时还真的让你怀疑它是不是能吃的……结果越可爱越不好擦，但我们不在乎！'
+            },
+            {
+                id: 64,
+                category: '00s',
+                title: '钓鱼玩具',
+                content: '“磁铁小钩钩，童年钓技秀！”',
+                image: 'images/00s-4.jpg',
+                description: '一个圆形水池、一堆五彩小鱼、一根磁铁钓竿，就能让我们玩上好几个小时。鱼儿嘴巴一张，钩子啪一粘，钓上来那一刻开心得像真钓上鲤鱼王！'
+            },
+            {
+                id: 65,
+                category: '00s',
+                title: '圆卡小卡',
+                content: '“交换小卡，是友谊的开端。”',
+                image: 'images/00s-5.jpg',
+                description: '印着动漫、明星、卡通角色的小卡片，手里攥得紧紧的。课间比谁卡多、谁卡稀有，一张张翻得比扑克还快。还记得用纸片比划“拍卡”的你吗？一翻一打，友情就此成立！'
+            },
+            {
+                id: 66,
+                category: '00s',
+                title: '手推飞碟',
+                content: '“啪！一按冲上天！”',
+                image: 'images/00s-6.jpg',
+                description: '塑料飞碟装在弹射器上，啪一下冲上天，比纸飞机飞得还远。男生们课后在操场PK飞行距离，谁的飞得高、飞得久，谁就是“飞碟王”。飞丢了也不气，再买一个！'
+            },
+            {
+                id: 67,
+                category: '00s',
+                title: '水宝宝',
+                content: '“一粒一泡，变成Q弹小精灵！”',
+                image: 'images/00s-7.jpg',
+                description: '像小药丸一样的水宝宝泡进水里，一天变三倍大！Q弹、透明、手感贼好，捧在手心里玩不腻。有人养它当“宠物”，有人只是想一直捏它，但总会有人一捏……炸了！'
+            },
+            {
+                id: 68,
+                category: '00s',
+                title: '大大泡泡糖',
+                content: '0“一嚼成瘾，吹爆童年！”',
+                image: 'images/00s-8.jpg',
+                description: '酸甜有劲、口水直流，一口大大泡泡糖，吹个大泡泡黏住整张脸。收集包装纸、比赛谁吹得大，一块糖吃一天，牙齿也跟着锻炼了！别问好不好吃，小时候我们爱的是那个“吹”的过程！'
+            },
+            {
+                id: 69,
+                category: '00s',
+                title: '橡皮圈',
+                content: '“一个圈圈，编织无数友谊之链！”',
+                image: 'images/00s-9.jpg',
+                description: '用彩色橡皮圈编出各种手链、发绳、脚环，一环套一环，越编越上头。送一个给好朋友，还要再送TA的朋友，再送TA的朋友的朋友……友情连锁大作战从橡皮圈开始！'
+            },
+            {
+                id: 70,
+                category: '00s',
+                title: '喷色笔',
+                content: '“呼~一下就上色，才不要老老实实画！”',
+                image: 'images/00s-10.jpg',
+                description: '喷色笔不是画画，而是“空气艺术”。用嘴一吹，颜色喷洒在图纸上，像在喷涂墙壁一样酷炫。有模板、有渐变，分分钟画出“高级感”。就算吹得满脸都是墨，也玩得不亦乐乎！'
+            },
+            {
+                id: 71,
+                category: '00s',
+                title: '羊角球',
+                content: '“一坐就弹，嗨到天亮！”',
+                image: 'images/00s-11.jpg',
+                description: '两个小角一握，小屁股一坐，羊角球开始弹啊弹！原地蹦、全场跳、比谁最稳还能做特技。家里、教室外、邻居家门口都是你的秀场。腿力练得比体育课还扎实！'
+            },
+            {
+                id: 72,
+                category: '00s',
+                title: '胶囊笔',
+                content: '“一按就变身，谁的笔最惊喜？”',
+                image: 'images/00s-12.jpg',
+                description: '小小胶囊突然变长，一按弹出五种颜色墨芯，点哪个用哪个，笔袋里装一个就能横着走。还有人故意按完让它收不回去，只为听那个“咔”的声音。'
+            },
+            {
+                id: 73,
+                category: '00s',
+                title: '迷宫尺子',
+                content: '“写错没关系，玩一盘再说。”',
+                image: 'images/00s-13.jpg',
+                description: '学习工具+娱乐神器合体！表面是尺子，里面却藏着一个小钢珠迷宫，能玩出时间管理困难症。看着小珠子卡住就是不动，仿佛你也被困在了“写作业的迷宫”里。'
+            },
+            {
+                id: 74,
+                category: '00s',
+                title: '拉杆书包',
+                content: '“一拖即走，走出气场两米八！”',
+                image: 'images/00s-14.jpg',
+                description: '小朋友拎着拉杆书包，拖得哗哗响，好像赶飞机去上学。爬楼没法拉？没关系，提着照样霸气！后轮一滚，走路都带风，是书包也是“交通工具”。'
+            },
+            {
+                id: 75,
+                category: '00s',
+                title: '暴走鞋',
+                content: '“走两步滑三米，满地都是风！”',
+                image: 'images/00s-15.jpg',
+                description: '偷偷从鞋底弹出轮子，一脚蹬地就能“暴走”滑行，全校操场成了你的T台。虽然偶尔摔跤，但帅气值拉满。被老师没收过？那才是你真正暴走过的证明！'
+            },
+            {
+                id: 76,
+                category: '00s',
+                title: '雪花片积木',
+                content: '“拼拼拼，搭出花样未来！”',
+                image: 'images/00s-16.jpg',
+                description: '不像乐高那样规整，雪花片拼起来是自由的灵魂。一片插一片，最后能变飞机、城堡、风车，甚至“打不烂的房子”。拼的不只是形状，更是童年的无限想象力。'
+            },
+            {
+                id: 77,
+                category: '00s',
+                title: '密码本',
+                content: '“没有密码，不许翻！”',
+                image: 'images/00s-17.jpg',
+                description: '最神秘的小本本，藏着暗恋名单、小秘密、作业小抄。三位密码旋钮像保险箱，别人别想偷看。就算你忘了密码，也宁愿撬锁也不愿告诉别人！'
+            },
+            {
+                id: 78,
+                category: '00s',
+                title: '迷你地鼠游戏机',
+                content: '“锤子准备好，看谁眼快手快！”',
+                image: 'images/00s-18.jpg',
+                description: '塑料小地鼠一个个钻出来，不用投币就能嗒嗒嗒敲一通。虽然不是街机版，但快感十足，练反应、练协调，锤到你不想写作业！'
+            },
+            {
+                id: 50,
+                category: '50s-60s',
+                title: '黄杨木象棋',
+                content: '“棋盘一铺，老友就坐。”',
+                image: 'images/50s-1.jpg',
+                description: '黄杨木象棋质地细腻，手感温润。一桌棋，一壶茶，两个老头能下一个下午。车马炮兵，排兵布阵，棋盘上的较量是一种智慧的交锋。赢了不骄，输了不躁，棋如人生，稳中求进。'
+            },
+            {
+                id: 51,
+                category: '50s-60s',
+                title: '粮票',
+                content: '“一张小票，吃饭的门票。”',
+                image: 'images/50s-2.jpg',
+                description: '粮票不是钱，却比钱还金贵。在计划经济年代，它是“饭票”、是生活的通行证。有粮票才能买米买面，一家几口全靠它吃饭。各种颜色、面额、地区限定，它的背后，是一代人对温饱的认真追求。'
+            },
+            ...Array(0).fill().map((_, i) => ({
+                id: i + 79,
+                category: '00s',
+                title: `00后记忆 ${i + 19}`,
+                content: `00后的旧物内容 ${i + 19}`,
+                image: `images/00s-${i + 19}.jpg`,
+                description: `这是00后的记忆旧物介绍 ${i + 19}。`
+            }))
+        ];
+
+        let currentFilter = 'all';
+
+        function renderItems() {
+            grid.innerHTML = '';
+            const filtered = currentFilter === 'all' ? items : items.filter(i => i.category === currentFilter);
+            for (let item of filtered) {
+                const el = document.createElement('div');
+                el.className = 'item';
+                el.innerHTML = `
+            <img src="${item.image}" alt="${item.title}" style="width: 100%; border-radius: 8px;">
+            <h3 class="item-title">${item.title}</h3>
+            <div class="content">${item.content}</div>
+        `;
+                el.addEventListener('click', () => {
+                    // 创建弹出框
+                    const popup = document.createElement('div');
+                    popup.className = 'popup';
+                    popup.innerHTML = `
+                <div class="popup-content">
+                    <h3>${item.title}</h3>
+                    <p>${item.description}</p>
+                    <button class="favorite-button">收藏</button>
+                    <button class="close-button">关闭</button>
+                </div>
+            `;
+                    document.body.appendChild(popup);
+
+                    // 添加收藏功能
+                    const favoriteButton = popup.querySelector('.favorite-button');
+                    favoriteButton.addEventListener('click', () => {
+    let favs = JSON.parse(localStorage.getItem('myFavorites') || '[]');
+
+    // 判断是否已收藏，防止重复
+    if (!favs.find(f => f.id === item.id)) {
+        favs.push({
+            id: item.id,
+            title: item.title,
+            image: item.image,
+            content: item.content
+        });
+        localStorage.setItem('myFavorites', JSON.stringify(favs));
+        alert(`已收藏：${item.title}`);
+    } else {
+        alert("你已经收藏过这个啦！");
+    }
+
+    document.body.removeChild(popup); // 关闭弹出框
+});
+
+
+                    // 添加关闭功能
+                    const closeButton = popup.querySelector('.close-button');
+                    closeButton.addEventListener('click', () => {
+                        document.body.removeChild(popup);
+                    });
+                });
+
+                // 添加鼠标悬停事件
+                const title = el.querySelector('.item-title');
+                const content = el.querySelector('.content');
+                el.addEventListener('mouseover', () => {
+                    title.style.color = 'red';
+                    content.style.color = 'orange';
+                });
+                el.addEventListener('mouseout', () => {
+                    title.style.color = '#333'; // 恢复默认颜色
+                    content.style.color = '#666'; // 恢复默认颜色
+                });
+
+                grid.appendChild(el);
+            }
+        }
+
+        filters.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filters.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.getAttribute('data-filter');
+                renderItems();
+            });
+        });
+
+        const themes = [
+            { name: 'red', bg: '#fff5f5', link: '#e63946' },
+            { name: 'blue', bg: '#f0f8ff', link: '#457b9d' },
+            { name: 'yellow', bg: '#fffbe6', link: '#f4a261' }
+        ];
+        let currentTheme = 0;
+
+        function cycleTheme() {
+            currentTheme = (currentTheme + 1) % themes.length;
+            const theme = themes[currentTheme];
+            document.body.style.backgroundColor = theme.bg;
+            const buttons = document.querySelectorAll('.filters button');
+            buttons.forEach(button => button.style.backgroundColor = theme.link);
+        }
+
+        renderItems();
+    </script>
+</body>
+
+</html>

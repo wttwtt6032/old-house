@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>旧房子 old house - 加载界面</title>
+  <style>
+    @font-face {
+      font-family: 'ChineseFont';
+      src: url('fonts/CJKFONTS_ALLSETO_V1.11.TTF') format('truetype');
+    }
+    @font-face {
+      font-family: 'EnglishFont';
+      src: url('fonts/BMKkubulimTTF.ttf') format('truetype');
+    }
+    body {
+      margin: 0;
+      background-color: #1e1a16;
+      font-family: 'ChineseFont', sans-serif;
+      overflow: hidden;
+    }
+    .title {
+      position: fixed;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #fff0d9;
+      font-size: 2.5em;
+      text-align: center;
+      letter-spacing: 2px;
+      z-index: 10;
+    }
+    .title span {
+      font-family: 'EnglishFont', sans-serif;
+    }
+    #lightbox {
+      display: grid;
+      grid-template-columns: repeat(3, 120px);
+      grid-template-rows: repeat(3, 120px);
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      padding-top: 200px;
+    }
+    .item {
+      width: 120px;
+      height: 120px;
+      background-color: #333;
+      border-radius: 10px;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.1);
+      background-size: cover;
+      background-position: center;
+      transition: filter 0.3s, transform 0.3s;
+      filter: brightness(0.2);
+      cursor: pointer;
+    }
+    .item.lit {
+      filter: brightness(1);
+      transform: scale(1.05);
+      box-shadow: 0 0 25px #ffe9a3;
+    }
+    #enter {
+      position: fixed;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #fff0d9;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-size: 1.2em;
+      cursor: pointer;
+      display: none;
+      z-index: 10;
+      font-family: 'ChineseFont', sans-serif;
+    }
+    #enter:hover {
+      background-color: #ffe9a3;
+    }
+  </style>
+</head>
+<body>
+  <div class="title">旧房子<br><span style="font-size:0.6em; color:#c9b79c">old house</span></div>
+  <div id="lightbox"></div>
+  <button id="enter" onclick="goToMain()">进入网站</button>
+  <script>
+    const lightbox = document.getElementById('lightbox');
+    const enterButton = document.getElementById('enter');
+    const itemsData = [
+      'images/01.png','images/02.png','images/03.png',
+      'images/04.png','images/05.png','images/06.png',
+      'images/07.png','images/08.png','images/09.png'
+    ];
+    let litCount = 0;
+    function createItems() {
+      itemsData.forEach((img) => {
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.style.backgroundImage = `url(${img})`;
+        div.addEventListener('click', () => {
+          if (!div.classList.contains('lit')) {
+            div.classList.add('lit');
+            litCount++;
+            if (litCount >= 3) {
+              enterButton.style.display = 'block';
+            }
+          }
+        });
+        lightbox.appendChild(div);
+      });
+    }
+    function goToMain() {
+  window.location.href = 'loading.html?target=index.html';
+}
+    createItems();
+  </script>
+</body>
+</html>
